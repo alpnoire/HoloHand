@@ -147,6 +147,8 @@ export class PhysicsWorld {
   updatePlayerPaddle(palm, dt) {
     if (!palm) {
       this.playerReady = false;
+      this.previousPaddle = null;
+      this.paddleVelocity.set(0, 0);
       this.playerPaddle.visible = false;
       return;
     }
