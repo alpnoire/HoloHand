@@ -1,17 +1,17 @@
-# HoloHand Physics Lab
+# HoloHand Ping Pong
 
-**A browser-based spatial interaction experiment where your empty hands manipulate a virtual 3D object.**
+**A webcam-controlled ping-pong game where your open hand becomes the paddle.**
 
-HoloHand uses a webcam and real-time hand tracking to let you grab, move, rotate, zoom and throw a virtual object without holding a physical controller or prop.
+HoloHand uses real-time hand tracking to turn your palm into a virtual table-tennis racket. Move your hand to line up with the incoming ball, return it across the table and rally against a computer-controlled opponent.
 
 ## Features
 
-- **Virtual pinch grip:** pinch thumb and index finger near the orb to grab it.
-- **Palm-follow movement:** move your hand and the orb follows its position.
-- **Wrist rotation:** twist your wrist to rotate the held object.
-- **Two-hand zoom:** move both hands apart to zoom in; bring them closer to zoom out.
-- **Physics:** gravity, release velocity, bouncing and floor boundaries.
-- **Mouse wheel zoom:** test object scaling without a webcam.
+- **Open-palm paddle:** no pinch gesture or physical controller required.
+- **Live hand tracking:** your virtual racket follows your palm in real time.
+- **Hand-powered returns:** paddle movement influences the ball's direction and speed.
+- **Computer opponent:** an AI paddle tracks the ball and returns shots.
+- **Arcade scoring:** player score, opponent score and rally counter.
+- **Ball physics:** table boundaries, rebounds, spin and a motion trail.
 - **Local processing:** camera frames and hand landmarks are processed in the browser. No backend or API key is required.
 
 ## Tech stack
@@ -33,7 +33,7 @@ npm install
 npm run dev
 ```
 
-Open the local URL printed by Vite, allow camera access, and enter the physics lab. Camera access works on `localhost` or an HTTPS deployment.
+Open the local URL printed by Vite, allow camera access and start playing. Camera access works on `localhost` or an HTTPS deployment.
 
 To create a production build:
 
@@ -44,25 +44,21 @@ npm run preview
 
 ## Controls
 
-| Action | Gesture |
+| Action | How |
 | --- | --- |
-| Grab the orb | Pinch thumb and index finger near it |
-| Move the orb | Move your pinched hand |
-| Rotate the orb | Twist your wrist while pinching |
-| Zoom in | Move both hands farther apart |
-| Zoom out | Bring both hands closer together |
-| Release / throw | Separate thumb and index finger |
-| Reset object | Press `R` |
-| Mouse zoom | Scroll the mouse wheel |
+| Position paddle | Move your open hand |
+| Return the ball | Intercept it with the virtual paddle |
+| Add power / angle | Move your hand as you make contact |
+| Restart match | Press `R` |
 
 ## Project structure
 
 ```text
 src/
-  main.js           Application loop, hand input, zoom and UI
+  main.js           Application loop, hand input and game UI
   handTracking.js   MediaPipe hand tracking
-  gestureEngine.js  Landmark processing, pinch and wrist pose
-  physicsWorld.js   Three.js scene and virtual object physics
+  gestureEngine.js  Landmark and palm-position processing
+  physicsWorld.js   Table, paddles, ball physics, AI and scoring
   styles.css        Interface styling
 public/
 scripts/
@@ -71,21 +67,21 @@ index.html
 
 ## Notes
 
-- Use even lighting and keep both hands fully inside the camera frame for two-hand zoom.
-- Pinch interaction is designed around relative thumb-index distance, so it does not depend on classifying a fully open palm.
-- Physics is a lightweight custom simulation intended for this interactive prototype, not a general-purpose rigid-body engine.
-- The camera feed and landmark processing stay on-device. MediaPipe assets may be downloaded during installation by the setup script.
+- Use even lighting and keep your playing hand fully inside the camera frame.
+- The palm centre controls the paddle. You do not need to pinch or make a special gesture.
+- The opponent is a lightweight computer-controlled paddle for this interactive prototype.
+- The camera feed and landmark processing stay on-device.
 
 ## Roadmap
 
-- Improve depth-aware hand/object interaction.
-- Add more virtual objects and material properties.
-- Upgrade to a dedicated rigid-body physics engine.
-- Add spatial experiments such as pendulums, collisions and particle systems.
+- Add selectable difficulty levels and smarter opponent behaviour.
+- Improve depth-aware hand tracking and 3D ball trajectory.
+- Add multiplayer and match statistics.
+- Add sound effects and customizable paddles.
 
 ## Credits
 
-The Physics Lab branch is a physics-focused rework of the original HoloHand prototype, originally credited to Tuba Khan in the project materials. This branch adds the virtual-object physics playground and interaction updates. Original attribution and the MIT license are retained.
+The Physics Lab branch is a hand-tracking game rework of the original HoloHand prototype, originally credited to Tuba Khan in the project materials. This branch adds the ping-pong game, computer opponent and open-palm paddle interaction. Original attribution and the MIT license are retained.
 
 ## License
 

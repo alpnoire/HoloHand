@@ -17,3 +17,14 @@ body.feed #video{display:block}.backdrop{position:fixed;inset:0;background:radia
 #start{position:fixed;z-index:10;inset:0;display:grid;place-items:center;background:rgba(4,8,16,.78);backdrop-filter:blur(18px);transition:opacity .35s}#start.gone{opacity:0;pointer-events:none}.start-card{width:min(430px,92vw);padding:35px;text-align:center;border:1px solid #9bdfff2c;border-radius:24px;background:linear-gradient(145deg,#121f33f5,#0a1222f5);box-shadow:0 25px 100px #0009}.start-orb{width:48px;height:48px;margin:0 auto 22px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff,#72e4ff 28%,#1778b7 68%,#0a2948);box-shadow:0 0 38px #48cfff88}.start-card h2{font-size:29px;line-height:1.15;margin:13px 0}.start-card p{font-size:12px;line-height:1.7;color:#9aadc1;margin:12px 0 22px}.start-card button{width:100%;padding:12px;border-radius:10px;cursor:pointer;font-weight:650;font-size:12px}.primary{border:0;background:#70dafa;color:#071421}.secondary{margin-top:8px;border:1px solid #a9d8f52c;background:#ffffff08;color:#c5d8e9}.start-card small{display:block;margin-top:17px;color:#71869c;font-size:10px}
 #status.ok{color:#68e9b2}#status.warn{color:#ffd27b}
 @media(max-width:760px){.panel{left:12px;top:75px;bottom:70px;width:240px;padding:17px}.panel h1{font-size:24px}.topbar{left:14px;right:14px}.live{display:none}.bottom-hint{left:50%;transform:translateX(-50%);width:max-content;max-width:90vw;font-size:9px}.instructions{margin-top:15px}.instruction{margin:9px 0}}
+
+/* Ping Pong game layout */
+.panel{overflow-y:auto;scrollbar-width:thin;scrollbar-color:#35516a transparent}
+.scoreboard{display:flex;align-items:center;justify-content:center;gap:22px;margin-top:18px;padding:13px 16px;border:1px solid #8de4ff20;border-radius:13px;background:linear-gradient(120deg,#0b2630aa,#111a2baa)}
+.scoreboard>div:not(.score-divider){display:flex;align-items:center;gap:10px}
+.scoreboard span{font-size:8px;letter-spacing:1.4px;color:#8ba5b7}
+.scoreboard b{font-size:26px;line-height:1;color:#f1fbff;font-variant-numeric:tabular-nums}
+.scoreboard>div:first-child b{color:#72e8ff}.scoreboard>div:last-child b{color:#ff858a}
+.score-divider{font-size:20px;color:#627d91}
+.panel .metrics{margin-top:12px}.panel .instructions{margin-top:17px}.panel .instruction{margin:10px 0}
+@media(max-height:820px){.panel{padding-top:17px;padding-bottom:17px}.panel h1{font-size:25px}.intro{font-size:11px;margin-top:8px}.scoreboard{margin-top:12px;padding:9px 14px}.panel .instructions{margin-top:12px}.panel .instruction{margin:7px 0}.footer-note{padding-top:10px}}

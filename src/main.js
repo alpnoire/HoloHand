@@ -29,15 +29,20 @@ function toast(message) {
   $('toast').textContent = message;
   $('toast').classList.add('show');
   clearTimeout(toastTimer);
-  toastTimer = setTimeout(() => $('toast').classList.remove('show'), 1500);
+  toastTimer = setTimeout(() => $('toast').classList.remove('show'), 1450);
 }
 const physics = new PhysicsWorld(scene, camera, (event, value) => {
-  if (event === 'GRABBED') toast('Virtual grip locked · move and twist');
-  if (event === 'THROWN') toast('Released · ' + value.toFixed(1) + ' m/s');
+  if (event === 'SCORE') {
+    $('player-score').textContent = String(value.player);
+    $('opponent-score').textContent = String(value.computer);
+    $('rally-score').textContent = String(value.rally);
+  }
+  if (event === 'HIT' && value.side === 'player') toast(value.rally > 0 ? 'Nice return!' : 'Returned!');
+  if (event === 'POINT') toast(value === 'player' ? 'Point! You scored.' : 'Point to the opponent');
+  if (event === 'SERVE') toast('Rally on!');
 });
 const tracker = new HandTracker(), gestures = new GestureEngine();
-let cameraOn = false, lastVideoTime = -1, hands = [], heldHand = null;
-let zoomAnchor = null, zoomStart = 1, zoomDistance = 0;
+let cameraOn = false, lastVideoTime = -1, hands = [];
 
 function mapPoint(p) {
   const vw = video.videoWidth || 1280, vh = video.videoHeight || 720;
@@ -62,64 +67,31 @@ async function startCamera() {
     document.body.classList.add('feed');
     setStatus('Loading hand tracking…', 'warn');
     await tracker.init();
+    physics.startGame();
     setStatus('Hand tracking ready', 'ok');
-    toast('Pinch to grab · use two hands to zoom');
+    toast('Open your hand · move it to return the ball');
   } catch (error) {
     console.error(error);
     setStatus('Camera unavailable', 'warn');
-    $('hint').textContent = 'Allow camera access, then reload. Keep both hands visible and well lit.';
+    $('hint').textContent = 'Allow camera access, then reload. Keep your playing hand visible and well lit.';
+    $('start').classList.remove('gone');
   }
 }
 $('btn-cam').onclick = startCamera;
-$('btn-mouse').onclick = () => { $('start').classList.add('gone'); setStatus('Mouse test mode'); };
 $('btn-feed').onclick = () => document.body.classList.toggle('feed');
 
-function updateZoom(live) {
-  if (live.length < 2) {
-    zoomAnchor = null;
-    zoomDistance = 0;
-    return false;
-  }
-  const a = live[0].palm, b = live[1].palm;
-  const distance = Math.hypot(a.x - b.x, a.y - b.y);
-  if (!zoomAnchor) {
-    zoomAnchor = true;
-    zoomDistance = Math.max(0.08, distance);
-    zoomStart = physics.getScale();
-  }
-  const ratio = distance / Math.max(0.08, zoomDistance);
-  physics.setScale(THREE.MathUtils.clamp(zoomStart * ratio, 0.55, 2.25));
-  $('gesture').textContent = ratio > 1.04 ? 'ZOOMING IN' : ratio < 0.96 ? 'ZOOMING OUT' : 'TWO-HAND ZOOM';
-  return true;
-}
-
-function releaseHeld() {
-  if (heldHand !== null) physics.release(heldHand);
-  heldHand = null;
-}
 function updateHands(dt) {
-  const live = hands.filter((h) => !h.held);
+  const live = hands.filter((hand) => !hand.held);
   $('hand-count').textContent = String(live.length);
-  const zooming = updateZoom(live);
-
-  if (physics.heldBy !== null) {
-    const holder = live.find((h) => h.id === heldHand);
-    if (holder && holder.pinching) {
-      physics.moveHand(holder.id, holder.palm.x, holder.palm.y, dt, holder.roll || 0);
-      if (!zooming) $('gesture').textContent = 'VIRTUAL GRIP · TWIST';
-      return;
-    }
-    releaseHeld();
+  const player = live[0];
+  physics.updatePlayerPaddle(player ? player.palm : null, dt);
+  if (player) {
+    setStatus('Racket tracking', 'ok');
+    $('gesture').textContent = 'HAND PADDLE ACTIVE';
+  } else if (cameraOn) {
+    setStatus('Looking for hand…', 'warn');
+    $('gesture').textContent = 'SHOW YOUR HAND';
   }
-  for (const hand of live) {
-    if (hand.pinching && physics.tryGrab(hand.id, hand.pinchPt.x, hand.pinchPt.y, hand.palm.x, hand.palm.y)) {
-      heldHand = hand.id;
-      physics.moveHand(hand.id, hand.palm.x, hand.palm.y, dt, hand.roll || 0);
-      if (!zooming) $('gesture').textContent = 'VIRTUAL GRIP · TWIST';
-      return;
-    }
-  }
-  if (!zooming) $('gesture').textContent = live.some((h) => h.pinching) ? 'PINCH DETECTED' : (live[0]?.gesture || 'Waiting');
 }
 
 function drawHands() {
@@ -129,26 +101,18 @@ function drawHands() {
     const points = hand.lm.map((p) => ({ x: p.x * width, y: p.y * height }));
     ctx.save();
     ctx.lineWidth = 2;
-    ctx.strokeStyle = hand.id === heldHand ? '#8df7c2' : 'rgba(255,255,255,.78)';
-    ctx.shadowColor = ctx.strokeStyle; ctx.shadowBlur = 9;
+    ctx.strokeStyle = '#8df7c2';
+    ctx.shadowColor = ctx.strokeStyle;
+    ctx.shadowBlur = 9;
     for (const [a, b] of HAND_CONNECTIONS) {
       ctx.beginPath(); ctx.moveTo(points[a].x, points[a].y); ctx.lineTo(points[b].x, points[b].y); ctx.stroke();
     }
     for (const p of points) {
       ctx.beginPath(); ctx.arc(p.x, p.y, 2.3, 0, Math.PI * 2); ctx.fillStyle = '#fff'; ctx.fill();
     }
-    if (hand.pinching) {
-      const p = hand.pinchPt;
-      ctx.beginPath(); ctx.arc(p.x * width, p.y * height, 12, 0, Math.PI * 2);
-      ctx.strokeStyle = '#8df7c2'; ctx.lineWidth = 2; ctx.stroke();
-    }
     ctx.restore();
   }
 }
-
-addEventListener('wheel', (event) => {
-  physics.setScale(THREE.MathUtils.clamp(physics.getScale() * (event.deltaY < 0 ? 1.08 : 0.92), 0.55, 2.25));
-}, { passive: true });
 
 let previous = performance.now() / 1000;
 function frame(now) {
@@ -168,7 +132,8 @@ function frame(now) {
 requestAnimationFrame(frame);
 
 addEventListener('keydown', (event) => {
-  if (event.key.toLowerCase() === 'r') {
-    releaseHeld(); zoomAnchor = null; physics.reset(); toast('Object reset');
+  if (event.key.toLowerCase() === 'r' && cameraOn) {
+    physics.startGame();
+    toast('New match · first serve coming up');
   }
 });
