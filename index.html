@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="en">
+<head><meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" /><meta name="theme-color" content="#080d19" /><title>HoloHand Physics Lab</title></head>
+<body>
+  <video id="video" playsinline muted></video><div class="backdrop"></div>
+  <canvas id="scene"></canvas><canvas id="fx"></canvas>
+  <header class="topbar">
+    <div class="brand"><div class="brand-mark">H</div><div><strong>HOLOHAND</strong><span>PHYSICS LAB · 02</span></div></div>
+    <div class="live"><i></i> VIRTUAL OBJECT SPACE</div><button id="btn-feed">CAM FEED</button>
+  </header>
+  <aside class="panel">
+    <div class="eyebrow">EMPTY-HAND INTERACTION</div><h1>Hold the <em>invisible.</em></h1>
+    <p class="intro">A real-time 3D object lives in your screen. Your empty hand becomes its controller. No physical prop required.</p>
+    <div class="metrics">
+      <div><span>TRACKING</span><b id="status">Camera off</b></div><div><span>HANDS</span><b id="hand-count">0</b></div>
+      <div><span>HAND ACTION</span><b id="gesture">Waiting</b></div><div><span>OBJECT</span><b>ONE ORB</b></div>
+    </div>
+    <div class="instructions">
+      <div class="section-label">VIRTUAL HAND CONTROLS</div>
+      <div class="instruction"><span class="icon">🤏</span><div><b>Pinch to grab</b><small>Touch thumb and index finger near the orb.</small></div></div>
+      <div class="instruction"><span class="icon">✋</span><div><b>Move your hand</b><small>The orb follows the centre of your hand.</small></div></div>
+      <div class="instruction"><span class="icon">↻</span><div><b>Twist your wrist</b><small>Rotate the orb while keeping the pinch.</small></div></div>
+      <div class="instruction"><span class="icon">↔</span><div><b>Two-hand zoom</b><small>Move both hands apart to zoom in, bring them together to zoom out.</small></div></div>
+      <div class="instruction"><span class="icon">🖐</span><div><b>Release the pinch</b><small>Let go and the orb drops into the physics space.</small></div></div>
+    </div>
+    <div class="footer-note"><span class="pulse"></span> GRAB · MOVE · TWIST · ZOOM · RELEASE</div>
+  </aside>
+  <div class="bottom-hint" id="hint">Pinch to grab · move to carry · spread both hands to zoom in.</div><div id="toast"></div>
+  <section id="start"><div class="start-card"><div class="start-orb"></div><div class="eyebrow">HOLOHAND · PHYSICS LAB</div><h2>Your hand is the<br><em>controller.</em></h2><p>Pinch the virtual orb, move and twist it, and use both hands to zoom in or out. Nothing physical in your hand.</p><button id="btn-cam" class="primary">Enable camera & enter</button><button id="btn-mouse" class="secondary">Explore without camera</button><small>Hand tracking runs locally in your browser.</small></div></section>
+  <script type="module" src="/src/main.js"></script>
+</body></html>

@@ -1,0 +1,20 @@
+{
+  "name": "holohand-physics-lab",
+  "private": true,
+  "version": "2.1.0",
+  "description": "A browser-based virtual object physics playground controlled with bare-hand gestures.",
+  "type": "module",
+  "scripts": {
+    "dev": "vite --open",
+    "build": "vite build",
+    "preview": "vite preview",
+    "postinstall": "node scripts/setup.mjs"
+  },
+  "dependencies": {
+    "@mediapipe/tasks-vision": "0.10.14",
+    "three": "^0.170.0"
+  },
+  "devDependencies": {
+    "vite": "^8.4.1"
+  }
+}
